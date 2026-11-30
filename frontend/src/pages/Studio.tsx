@@ -7,11 +7,7 @@ import { AnalysisCard } from "../components/AnalysisCard";
 import { RecorderPanel, type Picked } from "../components/RecorderPanel";
 import { Spinner } from "../components/ui";
 import { api } from "../lib/api";
-
-const LANGS = [
-  { v: "", l: "Auto-detect" }, { v: "en", l: "English" }, { v: "hi", l: "Hindi / Hinglish" }, { v: "ur", l: "Urdu" },
-  { v: "bn", l: "Bengali" }, { v: "ta", l: "Tamil" }, { v: "es", l: "Spanish" }, { v: "fr", l: "French" },
-];
+import { COMMON_LANGUAGES, LANGUAGE_COUNT, OTHER_LANGUAGES, pickerLabel } from "../lib/languages";
 
 const EXAMPLES = [
   { delivery: "High energy, wide pitch", reading: "Genuine excitement?", color: "#2fd6b0" },
@@ -50,7 +46,7 @@ export default function Studio() {
           <span className="text-gradient">The voice says how.</span>
         </motion.h1>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="mx-auto mt-5 max-w-2xl text-lg text-ink-300">
-          Speak in English, Hindi or Hinglish. ToneLens transcribes you, measures pitch, energy, pauses and emphasis word by word, and flags when your delivery and your words point different ways.
+          Speak in English, Hindi, Hinglish or any of {LANGUAGE_COUNT} languages. ToneLens transcribes you, measures pitch, energy, pauses and emphasis word by word, and flags when your delivery and your words point different ways.
         </motion.p>
       </section>
 
@@ -73,7 +69,13 @@ export default function Studio() {
                 {config.data?.whisper_models.map((m) => <option key={m} value={m}>{m}</option>)}
               </select>
               <select className="input" value={language} onChange={(e) => setLanguage(e.target.value)}>
-                {LANGS.map((l) => <option key={l.v} value={l.v}>{l.l}</option>)}
+                <option value="">Language: auto-detect ({LANGUAGE_COUNT} supported)</option>
+                <optgroup label="Common">
+                  {COMMON_LANGUAGES.map((c) => <option key={c} value={c}>{pickerLabel(c)}</option>)}
+                </optgroup>
+                <optgroup label="All languages">
+                  {OTHER_LANGUAGES.map((c) => <option key={c} value={c}>{pickerLabel(c)}</option>)}
+                </optgroup>
               </select>
             </div>
           )}

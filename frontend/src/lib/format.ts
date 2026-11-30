@@ -1,3 +1,4 @@
+import { LANGUAGES } from "./languages";
 export const fmt = (v: number | null | undefined, digits = 1, unit = "") =>
   v === null || v === undefined || Number.isNaN(v) ? "–" : `${v.toFixed(digits)}${unit}`;
 
@@ -17,11 +18,7 @@ export function timeAgo(iso: string): string {
 
 export const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-const LANGS: Record<string, string> = {
-  en: "English", hi: "Hindi", ur: "Urdu", bn: "Bengali", ta: "Tamil", te: "Telugu", mr: "Marathi", gu: "Gujarati",
-  pa: "Punjabi", es: "Spanish", fr: "French", de: "German", ja: "Japanese", zh: "Chinese", ar: "Arabic",
-};
-export const langName = (code: string | null | undefined) => (code ? LANGS[code] ?? code.toUpperCase() : "–");
+export const langName = (code: string | null | undefined) => (code ? LANGUAGES[code] ?? code.toUpperCase() : "–");
 
 export const SERIES = ["#8b7bff", "#2fd6b0", "#ffb547", "#ff6b8a", "#5cc8ff", "#d68bff"];
 

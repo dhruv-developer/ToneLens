@@ -18,7 +18,7 @@ from sqlmodel import col, func, or_, select
 from ..config import get_settings
 from ..core.fingerprint import similarity
 from ..core.interpreter import MODES, MissingKeyError, interpret_speech
-from ..core.speech import MODEL_SIZES
+from ..core.speech import LANGUAGES, MODEL_SIZES
 from ..db import Analysis, Profile, new_id, session_scope, update_analysis
 from ..jobs import get_queue
 from ..pipeline import upload_dir
@@ -59,7 +59,9 @@ async def create_analysis(
     model_size = model_size or settings.whisper_model
     if model_size not in MODEL_SIZES:
         raise HTTPException(422, f"model_size must be one of {MODEL_SIZES}")
-    language = (language or "").strip() or None
+    language = (language or "").strip().lower() or None
+    if language is not None and language not in LANGUAGES:
+        raise HTTPException(422, f"unsupported language {language!r}; use a Whisper code such as en, hi, ta (or leave empty to auto-detect)")
     profile_id = profile_id or None
     reference_id = reference_id or None
     if kind == "baseline" and not profile_id:

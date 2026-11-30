@@ -157,6 +157,27 @@ def test_rejects_bad_uploads(client):
                        data={"kind": "drill"}).status_code == 422
 
 
+def test_language_validation(client):
+    r = client.post("/api/analyses", files={"file": ("x.wav", b"RIFF", "audio/wav")}, data={"language": "xx"})
+    assert r.status_code == 422 and "unsupported language" in r.json()["detail"]
+    assert len(client.get("/api/config").json()["languages"]) == 100
+
+
+def test_language_lists_match_whisper_and_frontend():
+    import re
+    from pathlib import Path
+
+    from faster_whisper.tokenizer import _LANGUAGE_CODES
+
+    from tonelens.core.speech import LANGUAGES
+
+    assert set(LANGUAGES) == set(_LANGUAGE_CODES)
+    ts = Path(__file__).resolve().parents[2] / "frontend" / "src" / "lib" / "languages.ts"
+    if ts.exists():
+        block = ts.read_text().split("export const LANGUAGES", 1)[1].split("};", 1)[0]
+        assert set(re.findall(r"\b([a-z]{2,3}):", block)) == set(LANGUAGES)
+
+
 def test_corrupt_audio_fails_cleanly(client):
     client.stub["words"] = []
     r = client.post("/api/analyses", files={"file": ("bad.wav", b"not really audio" * 100, "audio/wav")})

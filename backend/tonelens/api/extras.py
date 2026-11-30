@@ -13,7 +13,7 @@ from sqlmodel import col, func, select
 from ..config import get_settings
 from ..core.drills import normalised_contours, score_attempt
 from ..core.fingerprint import DIMENSIONS, similarity
-from ..core.speech import MODEL_SIZES
+from ..core.speech import LANGUAGES, MODEL_SIZES
 from ..db import Analysis, Profile, session_scope
 from ..jobs import get_queue
 from .analyses import get_or_404, run_interpretation
@@ -41,6 +41,7 @@ def config():
     return {
         "groq_configured": groq_configured(),
         "whisper_models": list(MODEL_SIZES),
+        "languages": list(LANGUAGES),
         "default_model": s.whisper_model,
         "queue": q.mode,
         "workers": s.workers,
